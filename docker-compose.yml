@@ -1,0 +1,19 @@
+services:
+  fraud-api:
+    build: .
+    container_name: fraud-api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./logs:/app/logs
+
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    container_name: prometheus-mlops
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+      - ./monitoring/alert_rules.yml:/etc/prometheus/alert_rules.yml
+    depends_on:
+      - fraud-api

@@ -1,0 +1,52 @@
+name: MLOps CI/CD & GitOps Pipeline
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: write
+
+jobs:
+  ci-validate-train-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+
+      - name: Validar datos y entrenar modelo (Quality Gate + MLflow)
+        run: python -m src.train
+
+      - name: Ejecutar suite de pruebas automatizadas (Pytest)
+        run: pytest -v
+
+      - name: Construir imagen Docker productiva
+        run: docker build -t fraud-detection-api:${{ github.sha }} .
+
+  cd-gitops-reconcile:
+    needs: ci-validate-train-test
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repositorio
+        uses: actions/checkout@v4
+
+      - name: Actualizar manifiesto declarativo GitOps con nuevo SHA
+        run: |
+          SHORT_SHA=${GITHUB_SHA::7}
+          sed -i "s|image: ghcr.io/ericdiazr/fraud-detection-api:.*|image: ghcr.io/ericdiazr/fraud-detection-api:sha-${SHORT_SHA}|g" gitops/deployment_manifest.yaml
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add gitops/deployment_manifest.yaml
+          git commit -m "chore(gitops): deploy image sha-${SHORT_SHA} [skip ci]" || echo "Sin cambios"
+          git push

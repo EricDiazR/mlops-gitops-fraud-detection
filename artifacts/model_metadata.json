@@ -1,0 +1,15 @@
+{
+  "run_id": "58b05a91b6a64f93b8c32410c54aaf0f",
+  "metrics": {
+    "f1_score": 0.8235,
+    "roc_auc": 0.9613,
+    "precision": 0.7962,
+    "recall": 0.8528
+  },
+  "params": {
+    "n_estimators": 120,
+    "max_depth": 8,
+    "class_weight": "balanced",
+    "random_state": 42
+  }
+}

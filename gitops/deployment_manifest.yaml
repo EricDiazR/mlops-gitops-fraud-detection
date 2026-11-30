@@ -1,0 +1,19 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fraud-detection-service
+  labels:
+    app: fraud-detection
+    managed-by: gitops-pipeline
+spec:
+  replicas: 2
+  template:
+    spec:
+      containers:
+        - name: fraud-api
+          image: ghcr.io/ericdiazr/fraud-detection-api:sha-initial
+          ports:
+            - containerPort: 8000
+          env:
+            - name: MODEL_QUALITY_GATE
+              value: "F1>=0.80"

@@ -1,0 +1,18 @@
+groups:
+  - name: fraud_mlops_slo_alerts
+    rules:
+      - alert: HighInferenceLatencyP95
+        expr: histogram_quantile(0.95, rate(fraud_inference_latency_seconds_bucket[1m])) > 0.15
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "Latencia P95 excede SLO de 150ms"
+
+      - alert: DataDriftCriticalPSI
+        expr: fraud_data_drift_psi > 0.25
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Data Drift crítico detectado (PSI > 0.25). Activar reentrenamiento."
